@@ -186,7 +186,7 @@ if (!window.storeConfig.demo) {
           (d) => `
       <article id="dish${d.id}"><img src="${d.photo}.webp" alt="" loading="lazy">
       <section><h3><button class="details" data-detail="${d.id}">${escape(d.name)}</button></h3>
-      <small>Chef ${escape(d.chef)} · ${d.veg ? 'Veg' : 'Non-veg'} · ${d.rating ? 'Demo ★ ' + d.rating : 'New'}</small>
+      <small>Chef ${escape(d.chef)} · ${d.veg ? 'Veg' : 'Non-veg'} · ${d.rating ? '★ ' + d.rating : 'New'}</small>
       <div class="row"><b>${money(d.price)}</b><div class="qty"></div></div></section></article>`,
         )
         .join('') +
@@ -365,7 +365,7 @@ if (!window.storeConfig.demo) {
               : !chef
                 ? button('reorder', 'Reorder', i)
                 : ''
-          return `<section><b>Demo #${o._id.slice(-6)} · ${escape(o.items[0].chefId?.businessName || o.deliveryType)}</b>
+          return `<section><b>#${o._id.slice(-6)} · ${escape(o.items[0].chefId?.businessName || o.deliveryType)}</b>
         <p>${escape(o.status.replaceAll('_', ' '))} ${active ? ' · ' + eta : ''}</p>
         ${o.history?.length ? '<details><summary>Order timeline</summary><ol>' + o.history.map((h) => '<li>' + escape(h.status.replaceAll('_', ' ')) + ' · ' + escape(h.role) + ' · ' + new Date(h.at).toLocaleTimeString() + '</li>').join('') + '</ol></details>' : ''}
         ${index >= 0 ? '<progress aria-label="Order progress" max="' + (steps.length - 1) + '" value="' + index + '"></progress>' : ''}
@@ -418,7 +418,7 @@ if (!window.storeConfig.demo) {
           'apply',
           field('businessName', 'Kitchen name') +
             field('description', 'About your kitchen · 10+ characters') +
-            field('kitchenLicense', 'Demo licence reference') +
+            field('kitchenLicense', 'Food business licence reference') +
             '<p>Serving ' +
             escape(area.value) +
             '</p>',
@@ -459,7 +459,7 @@ if (!window.storeConfig.demo) {
             .map(
               (c) => `<section><h3>${escape(c.businessName)}</h3>
           <p>${escape(c.userId.name)} · ${escape(c.userId.email)}</p><p>${escape(c.description)}</p>
-          <p>Demo licence ${escape(c.kitchenLicense)}</p>${button('approved', 'Approve', c._id)} ${button('rejected', 'Reject', c._id)}</section>`,
+          <p>Licence reference: ${escape(c.kitchenLicense)}</p>${button('approved', 'Approve', c._id)} ${button('rejected', 'Reject', c._id)}</section>`,
             )
             .join('') || 'No applications waiting.'
         const { users, pagination } = await api('/users?page=' + adminPage)
@@ -833,7 +833,7 @@ if (!window.storeConfig.demo) {
     } catch (error) {
       if (!dishes.length)
         $('#grid').innerHTML =
-          'Menu unavailable. <a href="./">Retry</a> · <a href="?demo">Open offline demo</a>'
+          'Menu unavailable. <a href="./">Retry</a> · <a href="?demo">Open offline preview</a>'
       throw error
     }
   })

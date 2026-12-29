@@ -2,11 +2,11 @@
 
 # FoodieLocal
 
-**Local food. Real orders. A full stack portfolio demo.**
+**Neighbourhood kitchens. One connected ordering flow.**
 
-Browse neighbourhood kitchens, place a split order, and follow it through the kitchen and admin views.
+Browse local dishes, place orders across kitchens, and follow each receipt from the kitchen to completion.
 
-[Local preview](STOREFRONT.md) · [Deployment guide](#deployment) · [Walkthrough and résumé notes](portfolio/README.md)
+[Open FoodieLocal ↗](https://irl-jacob.github.io/FoodieLocal/) · [Browse the menu](https://irl-jacob.github.io/FoodieLocal/#menu) · [API health](https://foodielocal-api.onrender.com/health)
 
 [![Storefront checks](https://github.com/irl-jacob/FoodieLocal/actions/workflows/storefront.yml/badge.svg?branch=main)](https://github.com/irl-jacob/FoodieLocal/actions/workflows/storefront.yml)
 ![MERN](https://img.shields.io/badge/stack-MERN-47A248?style=flat-square&labelColor=201b16)
@@ -14,39 +14,45 @@ Browse neighbourhood kitchens, place a split order, and follow it through the ki
 
 </div>
 
-## Try an order
+## Place an order
 
-Start the disposable local app. It uses a temporary MongoDB replica set and seeds 12 demo dishes.
+1. Open the [menu](https://irl-jacob.github.io/FoodieLocal/#menu), choose dishes, and review the per-kitchen receipts.
+2. Create a customer account and check out with a fictional address.
+3. Open Orders to track, cancel, or reorder.
+4. Admin access is provisioned privately. An administrator can advance each kitchen receipt from the order desk.
+
+Orders, accounts, inventory and order history are stored in MongoDB. Payment collection is disabled, courier movement is not tracked, and catalog ratings are seeded values.
+
+## How it works
+
+| Area | What happens |
+| --- | --- |
+| Customers | Search and filter dishes, manage a bag, create an account, check out, track orders, cancel and reorder. |
+| Kitchens | Approved chefs manage dishes and stock, then update the orders assigned to their kitchens. |
+| Admins | Review chef applications and move kitchen receipts through fulfillment in a React order desk. |
+| Checkout | Express recalculates prices and uses a MongoDB transaction for inventory, split receipts and bag updates. Repeated checkout requests return a conflict rather than creating duplicate orders. |
+| Order updates | Customer and admin views refresh status every 15 seconds while open. |
+
+The storefront is HTML, CSS and JavaScript in [`docs/`](docs/). The React order desk is in [`frontend/src/StoreOrders.jsx`](frontend/src/StoreOrders.jsx); its Node/Vite build writes [`docs/admin.js`](docs/admin.js). The Express API routes live in [`backend/routes/store.js`](backend/routes/store.js).
+
+## Run locally
+
+Use Node.js 22 or newer.
 
 ```sh
 npm ci --prefix backend
 npm run preview --prefix backend
 ```
 
-Open [Customer](http://127.0.0.1:3000/#account) and [Admin](http://127.0.0.1:3000/#admin) in separate tabs. Use the local role buttons to sign in, place an order, and advance it from the admin desk. Stop the server with Ctrl+C to discard its data. The local preview does not use Atlas or deployment credentials.
+Open [Customer](http://127.0.0.1:3000/#account) and [Admin](http://127.0.0.1:3000/#admin) in separate tabs. Local role sign-in is available for reviewing customer, chef, and admin flows. The local replica set is cleared when the server stops.
 
-## How it works
-
-| Area | What happens |
-| --- | --- |
-| Customers | Search and filter dishes, manage a bag, register without email verification, check out, track, cancel and reorder. |
-| Kitchens | Approved chefs manage dishes and stock, then update their own orders. |
-| Admins | Review chef applications and move orders through fulfillment in a React dashboard. |
-| Checkout | Express recalculates prices and uses a MongoDB transaction for inventory, split receipts and bag updates. Repeated checkout requests return a conflict instead of duplicating the order. |
-| Simulation | Payment, courier movement and ratings are not real. Orders, accounts, stock and status changes persist in MongoDB when connected to Atlas. |
-
-The public storefront is HTML, CSS and JavaScript in [`docs/`](docs/). The order desk is React in [`frontend/src/StoreOrders.jsx`](frontend/src/StoreOrders.jsx); its Node/Vite build writes [`docs/admin.js`](docs/admin.js). Express routes live in [`backend/routes/store.js`](backend/routes/store.js). Customer and admin views refresh order status by polling every 15 seconds while open.
-
-## Local setup
-
-Use Node.js 22 or newer. For the temporary preview, the two commands above are enough. To connect the persistent server to your own database:
+For a persistent local server, create `backend/.env` from [`backend/.env.example`](backend/.env.example), set a transaction-capable MongoDB URI with a dedicated `foodielocal` database path, and generate a fresh `JWT_SECRET`. Keep `DEMO_MODE=true` and `STOREFRONT_ONLY=true`, then run:
 
 ```sh
-npm ci --prefix backend
-cp backend/.env.example backend/.env
+npm start --prefix backend
 ```
 
-Set `MONGODB_URI` to a transaction-capable MongoDB replica set and give it a dedicated `foodielocal` database path. Set a fresh `JWT_SECRET`, then keep `DEMO_MODE=true` and `STOREFRONT_ONLY=true`. Start the app with `npm start --prefix backend`; it serves both the storefront and API on port 5000 by default. Never commit `.env` or put server secrets in frontend variables.
+The server serves the storefront and API on port 5000 by default. Keep `.env` out of Git and never put server secrets in frontend variables.
 
 ## Checks
 
@@ -58,33 +64,28 @@ npm run build:store --prefix frontend
 npm run test:store --prefix frontend
 ```
 
-The backend integration test and Playwright flows use a disposable MongoDB replica set. Playwright needs Chromium; install it with `npx playwright install chromium` from `frontend/` when needed.
+The backend integration test and Playwright flows use a temporary replica set. Playwright needs Chromium; install it with `npx playwright install chromium` from `frontend/` when needed.
 
 ## Deployment
 
-The current Pages URL still serves the previous storefront. The new site is **not deployed yet**. GitHub Pages hosts static files, so deploy the Express API separately and point the Pages build at it.
-
-| Component | Host | Setup |
+| Component | Host | Status |
 | --- | --- | --- |
-| Static storefront | GitHub Pages | Publish the `docs/` directory from `main`. |
-| Express API | Render Web Service | Import [`render.yaml`](render.yaml) as a new service in the Render workspace. |
-| Data | MongoDB Atlas | Reuse the PixelFuel cluster if desired, with a dedicated `foodielocal` database and user permissions. |
+| Static storefront | [GitHub Pages](https://irl-jacob.github.io/FoodieLocal/) | Published from the `gh-pages` branch root. |
+| Express API | [Render](https://foodielocal-api.onrender.com/health) | Healthy; `/api/v1/store/menu?area=Indiranagar` returns 12 dishes. |
+| Database | MongoDB Atlas | FoodieLocal uses the `foodielocal` database on the PixelFuel cluster. |
 
-### What to do next
+### Publish a storefront update
 
-1. **Create the API service.** In Render, import this repository's Blueprint as a new service in the same workspace as PixelFuel. Set `MONGODB_URI` to the Atlas URI with `/foodielocal` in its path. Keep the Blueprint's separately generated `JWT_SECRET`. PixelFuel's Blueprint has no shared environment group, so this service will need its own values. Do not point both apps at the same database or reuse their JWT secret.
-2. **Set the public URLs.** Set `FRONTEND_URL=https://irl-jacob.github.io` for CORS and `STOREFRONT_URL=https://irl-jacob.github.io/FoodieLocal/` for password reset links. Add a mail provider if password recovery should send email. Email verification is disabled.
-3. **Seed the demo menu.** With the dedicated Atlas URI and `DEMO_MODE=true`, run `npm run seed:store --prefix backend` once. It adds the sample kitchens and 12 dishes. Check the Render `/health` endpoint and `/api/v1/store/menu?area=Indiranagar` before switching Pages.
-4. **Build Pages against the API.** Replace the service host below with the URL Render gives the new service:
+1. Build the frontend with the Render API URL:
 
    ```sh
    STORE_API_URL=https://foodielocal-api.onrender.com/api/v1 npm run build:store --prefix frontend
    ```
 
-   This writes the public API URL to `docs/config.js`. It contains no credentials.
+2. Commit and push the source and build changes to `main`.
+3. Publish the contents of `docs/` to the root of the existing `gh-pages` branch. Keep the branch history; do not force-push it.
+4. Check the live menu, customer checkout, and order tracking after Pages updates.
 
-5. **Review, then switch Pages.** Test registration, checkout, admin login, order updates, cancellation and reorder against Render. Then push the build to `main` and change GitHub Pages to `main` / `docs` in repository Settings → Pages. Keep the existing `gh-pages` branch until the new site is verified.
+The Render service is configured with `autoDeployTrigger: off`. After pushing backend changes, open the Render service and use **Manual Deploy → Deploy latest commit**. Set `FRONTEND_URL=https://irl-jacob.github.io` for CORS and `STOREFRONT_URL=https://irl-jacob.github.io/FoodieLocal/` for password reset links. Keep a separate JWT secret and the `/foodielocal` database path. Password reset email needs a configured provider.
 
-Render’s environment groups can share identical settings between services. PixelFuel’s current Blueprint does not define one, and database path, JWT secret, CORS origin and storefront URL are app-specific. [Render environment groups](https://render.com/docs/configure-environment-variables) · [Render Blueprint reference](https://render.com/docs/blueprint-spec)
-
-For the detailed local walkthrough, admin setup and deployment notes, see [`STOREFRONT.md`](STOREFRONT.md). For the interview walkthrough and résumé examples, see [`portfolio/README.md`](portfolio/README.md).
+For the local walkthrough and administrator provisioning steps, see [`STOREFRONT.md`](STOREFRONT.md). For the interview walkthrough and résumé examples, see [`portfolio/README.md`](portfolio/README.md).

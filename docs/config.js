@@ -1,1 +1,1 @@
-window.storeConfig = { demo: location.protocol === 'file:' || new URLSearchParams(location.search).has('demo'), api: "/api/v1" }
+window.storeConfig = { demo: location.protocol === 'file:' || new URLSearchParams(location.search).has('demo'), api: "https://foodielocal-api.onrender.com/api/v1" }
