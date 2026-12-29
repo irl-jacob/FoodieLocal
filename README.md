@@ -14,6 +14,8 @@ Browse local dishes, place orders across kitchens, and follow each receipt from 
 
 </div>
 
+[![FoodieLocal street-food storefront with a live menu and ordering controls](portfolio/storefront.webp)](https://irl-jacob.github.io/FoodieLocal/)
+
 ## Place an order
 
 1. Open the [menu](https://irl-jacob.github.io/FoodieLocal/#menu), choose dishes, and review the per-kitchen receipts.
@@ -46,7 +48,7 @@ npm run preview --prefix backend
 
 Open [Customer](http://127.0.0.1:3000/#account) and [Admin](http://127.0.0.1:3000/#admin) in separate tabs. Local role sign-in is available for reviewing customer, chef, and admin flows. The local replica set is cleared when the server stops.
 
-For a persistent local server, create `backend/.env` from [`backend/.env.example`](backend/.env.example), set a transaction-capable MongoDB URI with a dedicated `foodielocal` database path, and generate a fresh `JWT_SECRET`. Keep `DEMO_MODE=true` and `STOREFRONT_ONLY=true`, then run:
+For a persistent local server, create `backend/.env` from [`backend/.env.example`](backend/.env.example), set a transaction-capable MongoDB URI with a dedicated `foodielocal` database path, and generate a fresh `JWT_SECRET`. Keep the storefront-only configuration enabled and preserve the other supplied mode values, then run:
 
 ```sh
 npm start --prefix backend
