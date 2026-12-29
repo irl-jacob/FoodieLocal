@@ -1,7 +1,7 @@
 const { User, userValidationSchemas } = require('../models/User');
 const { Chef } = require('../models/Chef');
 const { generateToken, verifyToken, hashToken } = require('../utils/auth');
-const crypto = require('crypto');
+const { sendLink } = require('../utils/email');
 
 /**
  * Register a new user
@@ -48,9 +48,6 @@ const register = async (req, res) => {
       preferences
     });
 
-    // Generate email verification token
-    const verificationToken = user.generateEmailVerificationToken();
-    
     await user.save();
 
     // Generate JWT token
@@ -60,8 +57,6 @@ const register = async (req, res) => {
       role: user.role
     });
 
-    // TODO: Send verification email (will be implemented in notification system)
-    console.log(`Email verification token for ${email}: ${verificationToken}`);
 
     res.status(201).json({
       success: true,
@@ -76,7 +71,7 @@ const register = async (req, res) => {
           isActive: user.isActive
         }
       },
-      message: 'User registered successfully. Please check your email for verification.'
+      message: 'Account created. You can order now.'
     });
 
   } catch (error) {
@@ -289,67 +284,6 @@ const refreshToken = async (req, res) => {
 };
 
 /**
- * Verify email
- * @route GET /api/v1/auth/verify-email/:token
- * @access Public
- */
-const verifyEmail = async (req, res) => {
-  try {
-    const { token } = req.params;
-
-    if (!token) {
-      return res.status(400).json({
-        success: false,
-        error: {
-          code: 'MISSING_TOKEN',
-          message: 'Verification token is required'
-        }
-      });
-    }
-
-    // Hash the token to compare with stored hash
-    const hashedToken = hashToken(token);
-
-    // Find user with matching token and check expiration
-    const user = await User.findOne({
-      emailVerificationToken: hashedToken,
-      emailVerificationExpires: { $gt: Date.now() }
-    }).select('+emailVerificationToken +emailVerificationExpires');
-
-    if (!user) {
-      return res.status(400).json({
-        success: false,
-        error: {
-          code: 'INVALID_TOKEN',
-          message: 'Invalid or expired verification token'
-        }
-      });
-    }
-
-    // Update user verification status
-    user.isEmailVerified = true;
-    user.emailVerificationToken = undefined;
-    user.emailVerificationExpires = undefined;
-    await user.save();
-
-    res.status(200).json({
-      success: true,
-      message: 'Email verified successfully'
-    });
-
-  } catch (error) {
-    console.error('Email verification error:', error);
-    res.status(500).json({
-      success: false,
-      error: {
-        code: 'EMAIL_VERIFICATION_FAILED',
-        message: 'Email verification failed. Please try again.'
-      }
-    });
-  }
-};
-
-/**
  * Request password reset
  * @route POST /api/v1/auth/forgot-password
  * @access Public
@@ -358,7 +292,7 @@ const forgotPassword = async (req, res) => {
   try {
     const { email } = req.body;
 
-    if (!email) {
+    if (typeof email !== 'string' || !email) {
       return res.status(400).json({
         success: false,
         error: {
@@ -381,8 +315,7 @@ const forgotPassword = async (req, res) => {
     const resetToken = user.generatePasswordResetToken();
     await user.save();
 
-    // TODO: Send password reset email (will be implemented in notification system)
-    console.log(`Password reset token for ${email}: ${resetToken}`);
+    await sendLink(email, 'reset', resetToken);
 
     res.status(200).json({
       success: true,
@@ -411,7 +344,7 @@ const resetPassword = async (req, res) => {
     const { token } = req.params;
     const { password } = req.body;
 
-    if (!token || !password) {
+    if (!token || typeof password !== 'string' || !password) {
       return res.status(400).json({
         success: false,
         error: {
@@ -456,6 +389,7 @@ const resetPassword = async (req, res) => {
 
     // Update password and clear reset token
     user.password = password;
+    user.passwordChangedAt = new Date();
     user.passwordResetToken = undefined;
     user.passwordResetExpires = undefined;
     await user.save();
@@ -544,7 +478,6 @@ module.exports = {
   login,
   logout,
   refreshToken,
-  verifyEmail,
   forgotPassword,
   resetPassword,
   getMe

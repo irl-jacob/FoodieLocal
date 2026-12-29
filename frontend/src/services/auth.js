@@ -26,10 +26,6 @@ export const authService = {
     return response.data
   },
 
-  async verifyEmail(token) {
-    const response = await api.get(`/auth/verify-email/${token}`)
-    return response.data
-  },
 
   async forgotPassword(email) {
     const response = await api.post('/auth/forgot-password', { email })

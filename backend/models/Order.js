@@ -3,6 +3,15 @@ const Joi = require('joi');
 
 // Order Schema
 const orderSchema = new mongoose.Schema({
+  demo: Boolean,
+  history: [{
+    _id: false,
+    status: { type: String, required: true },
+    actor: { type: mongoose.Schema.Types.ObjectId, ref:'User', select:false },
+    role: { type: String, enum:['customer','chef','admin'], required:true },
+    at: { type: Date, default: Date.now }
+  }],
+  discount: { type: Number, default: 0, min: 0 },
   customerId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
@@ -86,7 +95,7 @@ const orderSchema = new mongoose.Schema({
     zipCode: {
       type: String,
       required: [true, 'ZIP code is required'],
-      match: [/^\d{5}(-\d{4})?$/, 'Please enter a valid ZIP code']
+      match: [/^(?:\d{6}|\d{5}(-\d{4})?)$/, 'Please enter a valid ZIP code']
     },
     coordinates: {
       type: [Number],
@@ -364,7 +373,7 @@ orderSchema.methods.calculateTotalAmount = function() {
   }, 0);
   
   this.totalAmount = itemsTotal;
-  this.finalAmount = itemsTotal + this.deliveryFee + this.tax;
+  this.finalAmount = Math.round((itemsTotal + this.deliveryFee + this.tax - this.discount) * 100) / 100;
   
   return this;
 };
@@ -447,7 +456,7 @@ const orderValidationSchemas = {
       street: Joi.string().max(100).required(),
       city: Joi.string().max(50).required(),
       state: Joi.string().max(50).required(),
-      zipCode: Joi.string().pattern(/^\d{5}(-\d{4})?$/).required(),
+      zipCode: Joi.string().pattern(/^(?:\d{6}|\d{5}(-\d{4})?)$/).required(),
       coordinates: Joi.array().items(Joi.number()).length(2).required()
     }).required(),
     deliveryType: Joi.string().valid('delivery', 'pickup').required(),

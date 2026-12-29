@@ -310,64 +310,8 @@ describe('Authentication System', () => {
     });
   });
 
-  describe('GET /api/v1/auth/verify-email/:token', () => {
-    let testUser;
-    let verificationToken;
-
-    beforeEach(async () => {
-      testUser = new User({
-        name: 'Test User',
-        email: 'test@example.com',
-        password: 'Password123!',
-        phone: '+1234567890',
-        location: { coordinates: [-74.006, 40.7128] },
-        address: {
-          street: '123 Test St',
-          city: 'Test City',
-          state: 'TS',
-          zipCode: '12345'
-        }
-      });
-
-      verificationToken = testUser.generateEmailVerificationToken();
-      await testUser.save();
-    });
-
-    it('should verify email with valid token', async () => {
-      const response = await request(app)
-        .get(`/api/v1/auth/verify-email/${verificationToken}`)
-        .expect(200);
-
-      expect(response.body.success).toBe(true);
-      expect(response.body.message).toContain('verified successfully');
-
-      // Check that user is now verified
-      const updatedUser = await User.findById(testUser._id);
-      expect(updatedUser.isEmailVerified).toBe(true);
-      expect(updatedUser.emailVerificationToken).toBeUndefined();
-    });
-
-    it('should not verify email with invalid token', async () => {
-      const response = await request(app)
-        .get('/api/v1/auth/verify-email/invalidtoken')
-        .expect(400);
-
-      expect(response.body.success).toBe(false);
-      expect(response.body.error.code).toBe('INVALID_TOKEN');
-    });
-
-    it('should not verify email with expired token', async () => {
-      // Manually expire the token
-      testUser.emailVerificationExpires = new Date(Date.now() - 1000);
-      await testUser.save();
-
-      const response = await request(app)
-        .get(`/api/v1/auth/verify-email/${verificationToken}`)
-        .expect(400);
-
-      expect(response.body.success).toBe(false);
-      expect(response.body.error.code).toBe('INVALID_TOKEN');
-    });
+  it('keeps the retired verification endpoint unavailable', async () => {
+    await request(app).get('/api/v1/auth/verify-email/old-link').expect(404);
   });
 
   describe('POST /api/v1/auth/forgot-password', () => {

@@ -85,7 +85,7 @@ const updateProfile = async (req, res) => {
     // Update user fields
     Object.keys(value).forEach(key => {
       if (key === 'address' || key === 'preferences') {
-        user[key] = { ...user[key], ...value[key] };
+        user.set(key, value[key], {merge:true});
       } else {
         user[key] = value[key];
       }
@@ -194,7 +194,7 @@ const getAllUsers = async (req, res) => {
     if (status === 'inactive') filter.isActive = false;
 
     const users = await User.find(filter)
-      .select('-password')
+      .select('name email role isActive isEmailVerified createdAt phone')
       .limit(limit * 1)
       .skip((page - 1) * limit)
       .sort({ createdAt: -1 });
@@ -318,6 +318,9 @@ const updateUserStatus = async (req, res) => {
       });
     }
 
+    if (user.role === 'admin') {
+      return res.status(403).json({success:false,error:{message:'Administrator accounts are protected'}});
+    }
     user.isActive = isActive;
     await user.save();
 

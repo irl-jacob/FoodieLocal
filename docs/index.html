@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FoodieLocal • Home-cooked street food</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="model.js"></script>
+<script defer src="config.js"></script>
+<script defer src="app.js"></script>
+<script defer src="admin.js"></script>
+<script defer src="store.js"></script>
+<a class="skip" href="#menu">Skip to menu</a>
+<header>
+<a class="logo" href="./">FoodieLocal</a>
+<label class="area"><svg viewBox="0 0 24 24"><path d="M12 22S4 14 4 9a8 8 0 1 1 16 0q0 5-8 13Z"/><circle cx="12" cy="9" r="3"/></svg><select id="area" aria-label="Delivery area"><option>Indiranagar</option><option>Koramangala</option><option>Whitefield</option></select></label>
+<a href="#account" id="account" hidden>Account</a>
+<a href="#orders"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a9 9 0 1 1 1 7M12 7v5l4 2"/></svg>Orders</a>
+<a class="dark" href="#bag"><svg viewBox="0 0 24 24"><path d="M4 7h16l1 14H3ZM8 10V6a4 4 0 0 1 8 0v4"/></svg>Bag <span id="count">0</span></a>
+</header>
+<main>
+<aside id="guide" hidden></aside>
+<section class="poster">
+<div class="copy">
+<strong>✦ Today's special</strong>
+<h1>Chicken Dum<br><em>Biryani</em></h1>
+<p>Slow-cooked by Chef Ayesha</p>
+<div id="special"></div>
+</div>
+<div class="food">
+<svg viewBox="0 0 500 360" aria-hidden="true"><path d="M45 92 9 62m48 13L39 31m36 27-3-33M432 298l34 30m-16-51 42 13M24 208q18 4 20 25 5-21 21-25-19-6-21-26-3 19-20 26ZM420 38q18 4 20 25 5-21 21-25-19-6-21-26-3 19-20 26Z"/></svg>
+<img src="special.webp" alt="Chicken dum biryani with fried onions, mint and lime">
+<b>₹249</b>
+</div>
+</section>
+<section id="menu">
+<div class="tools"><h2>Our menu</h2>
+<label><input id="veg" type="checkbox"> Veg only</label>
+<input type="search" name="search" id="search" placeholder="Search dishes or chefs…" aria-label="Search dishes or chefs">
+</div>
+<div class="refine" hidden>
+<label>Max ₹ <input type="number" id="price" min="1" placeholder="Any"></label>
+<label>Rating <select id="stars"><option value="0">Any</option><option value="3">3+</option><option value="4">4+</option></select></label></div>
+<nav id="categories" aria-label="Menu categories"></nav>
+<div id="grid"></div>
+</section>
+</main>
+<a href="#bag" id="bar" class="dark"></a>
+<dialog aria-labelledby="title"><button id="close" aria-label="Close">×</button><h2 id="title"></h2><p role="alert" id="error"></p><div id="body"></div></dialog>
+<footer id="notice" role="status"></footer>
+</html>

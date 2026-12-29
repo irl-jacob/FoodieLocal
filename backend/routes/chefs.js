@@ -12,8 +12,7 @@ const {
 } = require('../controllers/chefController');
 const { 
   protect, 
-  authorize, 
-  requireEmailVerification 
+  authorize
 } = require('../middleware/auth');
 
 const router = express.Router();
@@ -21,8 +20,8 @@ const router = express.Router();
 // All routes require authentication
 router.use(protect);
 
-// Chef registration (requires email verification)
-router.post('/register', requireEmailVerification, registerChef);
+// Chef registration
+router.post('/register', registerChef);
 
 // Chef profile routes (accessible to chefs only)
 router.get('/profile', authorize('chef'), getChefProfile);

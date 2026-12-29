@@ -17,7 +17,7 @@ const userSchema = new mongoose.Schema({
     unique: true,
     lowercase: true,
     trim: true,
-    match: [/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/, 'Please enter a valid email']
+    match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'Please enter a valid email']
   },
   password: {
     type: String,
@@ -79,7 +79,7 @@ const userSchema = new mongoose.Schema({
     zipCode: {
       type: String,
       required: [true, 'ZIP code is required'],
-      match: [/^\d{5}(-\d{4})?$/, 'Please enter a valid ZIP code']
+      match: [/^(?:\d{6}|\d{5}(-\d{4})?)$/, 'Please enter a valid ZIP code']
     }
   },
   isEmailVerified: {
@@ -119,6 +119,7 @@ const userSchema = new mongoose.Schema({
     type: Date,
     select: false
   },
+  passwordChangedAt: Date,
   passwordResetToken: {
     type: String,
     select: false
@@ -222,7 +223,7 @@ const userValidationSchemas = {
       street: Joi.string().max(100).required(),
       city: Joi.string().max(50).required(),
       state: Joi.string().max(50).required(),
-      zipCode: Joi.string().pattern(/^\d{5}(-\d{4})?$/).required()
+      zipCode: Joi.string().pattern(/^(?:\d{6}|\d{5}(-\d{4})?)$/).required()
     }).required(),
     preferences: Joi.object({
       notifications: Joi.object({
@@ -246,7 +247,7 @@ const userValidationSchemas = {
       street: Joi.string().max(100),
       city: Joi.string().max(50),
       state: Joi.string().max(50),
-      zipCode: Joi.string().pattern(/^\d{5}(-\d{4})?$/)
+      zipCode: Joi.string().pattern(/^(?:\d{6}|\d{5}(-\d{4})?)$/)
     }),
     preferences: Joi.object({
       notifications: Joi.object({

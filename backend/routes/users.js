@@ -9,8 +9,7 @@ const {
 } = require('../controllers/userController');
 const { 
   protect, 
-  authorize, 
-  requireEmailVerification 
+  authorize
 } = require('../middleware/auth');
 
 const router = express.Router();
@@ -23,8 +22,8 @@ router.get('/profile', getProfile);
 router.put('/profile', updateProfile);
 router.get('/orders', getUserOrders);
 
-// Location update (requires email verification)
-router.put('/location', requireEmailVerification, updateLocation);
+// Location update
+router.put('/location', updateLocation);
 
 // Admin only routes
 router.get('/', authorize('admin'), getAllUsers);

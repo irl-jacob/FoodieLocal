@@ -32,7 +32,7 @@ const protect = async (req, res, next) => {
 
     // Get user from database to ensure they still exist and are active
     const user = await User.findById(decoded.id);
-    if (!user) {
+    if (!user || user.passwordChangedAt && decoded.iat < Math.floor(user.passwordChangedAt.getTime()/1000)) {
       return res.status(401).json({
         success: false,
         error: {

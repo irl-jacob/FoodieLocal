@@ -218,15 +218,14 @@ describe('Chef Routes Integration Tests', () => {
       expect(updatedUser.role).toBe('chef');
     });
 
-    it('should deny unverified user from registering as chef', async () => {
+    it('should allow unverified user to register as chef', async () => {
       const response = await request(app)
         .post('/api/v1/chefs/register')
         .set('Authorization', `Bearer ${unverifiedToken}`)
         .send(validChefData)
-        .expect(403);
+        .expect(201);
 
-      expect(response.body.success).toBe(false);
-      expect(response.body.error.code).toBe('EMAIL_NOT_VERIFIED');
+      expect(response.body.success).toBe(true);
     });
 
     it('should prevent user from registering as chef twice', async () => {

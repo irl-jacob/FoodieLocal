@@ -205,7 +205,7 @@ describe('User Routes Authorization Tests', () => {
       expect(response.body.data.location.coordinates).toEqual([-73.935242, 40.730610]);
     });
 
-    it('should deny unverified user from updating location', async () => {
+    it('should allow unverified user to update location', async () => {
       const locationData = {
         coordinates: [-73.935242, 40.730610]
       };
@@ -214,10 +214,9 @@ describe('User Routes Authorization Tests', () => {
         .put('/api/v1/users/location')
         .set('Authorization', `Bearer ${unverifiedToken}`)
         .send(locationData)
-        .expect(403);
+        .expect(200);
 
-      expect(response.body.success).toBe(false);
-      expect(response.body.error.code).toBe('EMAIL_NOT_VERIFIED');
+      expect(response.body.success).toBe(true);
     });
 
     it('should validate location coordinates', async () => {

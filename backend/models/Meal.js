@@ -3,6 +3,9 @@ const Joi = require('joi');
 
 // Meal Schema
 const mealSchema = new mongoose.Schema({
+  seedKey: { type: Number, unique: true, sparse: true },
+  photo: { type: Number, min: 0, max: 11, validate: Number.isInteger },
+  category: String,
   chefId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Chef',

@@ -1,0 +1,31 @@
+name: Storefront checks
+on:
+  push:
+    paths: ['backend/**', 'docs/**', 'frontend/**', '.github/workflows/storefront.yml']
+  pull_request:
+    paths: ['backend/**', 'docs/**', 'frontend/**', '.github/workflows/storefront.yml']
+permissions:
+  contents: read
+jobs:
+  ordering:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            backend/package-lock.json
+      - run: npm ci --prefix backend
+      - run: npm ci --prefix frontend
+      - run: npm run build:store --prefix frontend
+      - run: node --test menu.test.mjs
+      - run: npm test --prefix backend -- --runInBand auth.test.js store.test.js userRoutes.test.js chefRoutes.test.js server.test.js
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - run: npm run test:store --prefix frontend

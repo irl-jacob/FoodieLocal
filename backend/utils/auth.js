@@ -36,7 +36,7 @@ const comparePassword = async (candidatePassword, hashedPassword) => {
  * @param {string} expiresIn - Token expiration time
  * @returns {string} - JWT token
  */
-const generateToken = (payload, expiresIn = '7d') => {
+const generateToken = (payload, expiresIn = process.env.JWT_EXPIRE || '7d') => {
   return jwt.sign(payload, process.env.JWT_SECRET, { expiresIn });
 };
 

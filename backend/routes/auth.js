@@ -4,7 +4,6 @@ const {
   login,
   logout,
   refreshToken,
-  verifyEmail,
   forgotPassword,
   resetPassword,
   getMe
@@ -16,7 +15,6 @@ const router = express.Router();
 // Public routes
 router.post('/register', register);
 router.post('/login', login);
-router.get('/verify-email/:token', verifyEmail);
 router.post('/forgot-password', forgotPassword);
 router.post('/reset-password/:token', resetPassword);
 

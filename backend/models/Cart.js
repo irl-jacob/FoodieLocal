@@ -3,6 +3,7 @@ const Joi = require('joi');
 
 // Cart Schema
 const cartSchema = new mongoose.Schema({
+  mergeIds: [String],
   customerId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
@@ -59,7 +60,7 @@ const cartSchema = new mongoose.Schema({
     },
     zipCode: {
       type: String,
-      match: [/^\d{5}(-\d{4})?$/, 'Please enter a valid ZIP code']
+      match: [/^(?:\d{6}|\d{5}(-\d{4})?)$/, 'Please enter a valid ZIP code']
     },
     coordinates: {
       type: [Number],
@@ -116,8 +117,6 @@ const cartSchema = new mongoose.Schema({
 });
 
 // Create indexes for efficient queries
-cartSchema.index({ customerId: 1 }, { unique: true });
-cartSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 cartSchema.index({ sessionId: 1 });
 cartSchema.index({ updatedAt: -1 });
 
@@ -427,7 +426,7 @@ const cartValidationSchemas = {
     street: Joi.string().max(100),
     city: Joi.string().max(50),
     state: Joi.string().max(50),
-    zipCode: Joi.string().pattern(/^\d{5}(-\d{4})?$/),
+    zipCode: Joi.string().pattern(/^(?:\d{6}|\d{5}(-\d{4})?)$/),
     coordinates: Joi.array().items(Joi.number()).length(2)
   }),
 

@@ -117,18 +117,18 @@ const chefSchema = new mongoose.Schema({
   bankDetails: {
     accountNumber: {
       type: String,
-      required: [true, 'Bank account number is required'],
+      required: function() { return process.env.DEMO_MODE !== 'true'; },
       minlength: [8, 'Account number must be at least 8 digits'],
       maxlength: [20, 'Account number cannot exceed 20 digits']
     },
     routingNumber: {
       type: String,
-      required: [true, 'Routing number is required'],
+      required: function() { return process.env.DEMO_MODE !== 'true'; },
       match: [/^\d{9}$/, 'Routing number must be 9 digits']
     },
     accountHolderName: {
       type: String,
-      required: [true, 'Account holder name is required'],
+      required: function() { return process.env.DEMO_MODE !== 'true'; },
       trim: true,
       maxlength: [100, 'Account holder name cannot exceed 100 characters']
     }
